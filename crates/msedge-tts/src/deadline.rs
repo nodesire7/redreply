@@ -36,7 +36,7 @@ pub(crate) fn resolve(host: &str, port: u16, deadline: Instant) -> io::Result<Ve
         return Ok(vec![SocketAddr::new(ip, port)]);
     }
     RESOLVERS_IN_FLIGHT
-        .fetch_update(Ordering::AcqRel, Ordering::Acquire, |active| {
+        .try_update(Ordering::AcqRel, Ordering::Acquire, |active| {
             (active < MAX_RESOLVERS).then_some(active + 1)
         })
         .map_err(|_| io::Error::new(io::ErrorKind::WouldBlock, "TTS DNS resolver is busy"))?;
