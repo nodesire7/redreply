@@ -20,7 +20,7 @@ struct RequestPermit;
 impl RequestPermit {
     fn acquire() -> std::result::Result<Self, String> {
         ACTIVE_REQUESTS
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |active| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |active| {
                 (active < MAX_REQUESTS).then_some(active + 1)
             })
             .map_err(|_| "TTS 正在处理其他请求，请稍后重试（最多 4 个并发请求）".to_owned())?;
